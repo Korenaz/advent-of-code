@@ -1,0 +1,58 @@
+### A Pluto.jl notebook ###
+# v1.0.3
+
+using Markdown
+using InteractiveUtils
+
+# ╔═╡ 56abb5b2-3fee-4f49-a33c-bcf7bb119148
+waypoints = strip(read("input.txt", String))
+
+# ╔═╡ 48a11cc2-55b7-469d-96e5-4182f78426b3
+order = Dict(
+	'r' => 0, 
+	'o' => 1,
+	'y' => 2,
+	'g' => 3,
+	'b' => 4,
+	'v' => 5,
+)
+
+# ╔═╡ 78393ec3-38db-4bc2-8f07-4332a582655a
+begin
+	current = order['r']
+	distance = 0
+	for pt in waypoints
+		next = order[pt]
+		rawdistance = mod(next - current, 6)
+		if rawdistance == 0
+			distance += 6
+		else
+			distance += rawdistance
+		end
+		current = next
+	end
+	distance
+end
+
+# ╔═╡ 00000000-0000-0000-0000-000000000001
+PLUTO_PROJECT_TOML_CONTENTS = """
+[deps]
+"""
+
+# ╔═╡ 00000000-0000-0000-0000-000000000002
+PLUTO_MANIFEST_TOML_CONTENTS = """
+# This file is machine-generated - editing it directly is not advised
+
+julia_version = "1.12.6"
+manifest_format = "2.0"
+project_hash = "71853c6197a6a7f222db0f1978c7cb232b87c5ee"
+
+[deps]
+"""
+
+# ╔═╡ Cell order:
+# ╠═56abb5b2-3fee-4f49-a33c-bcf7bb119148
+# ╠═48a11cc2-55b7-469d-96e5-4182f78426b3
+# ╠═78393ec3-38db-4bc2-8f07-4332a582655a
+# ╟─00000000-0000-0000-0000-000000000001
+# ╟─00000000-0000-0000-0000-000000000002

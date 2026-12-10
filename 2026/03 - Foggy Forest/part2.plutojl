@@ -1,0 +1,95 @@
+### A Pluto.jl notebook ###
+# v1.0.3
+
+using Markdown
+using InteractiveUtils
+
+# ╔═╡ 98d3447d-e5c7-4ec5-983e-6fed8e34af7f
+forest = split(strip(read("input.txt", String)), "\n")
+
+# ╔═╡ 379cdb27-7006-4ace-891a-002819b2ed93
+# require square
+@assert all(length(forest) .== map(length, forest))
+
+# ╔═╡ 9a87db92-00f7-4c91-bb0b-82e3dc9eba72
+forest[42][53]
+
+# ╔═╡ 8f327029-649a-4f86-a558-3fe03c1b5f2b
+function detect_squares(
+	trees::Set{Tuple{Int, Int}}, 
+	tl_corner::Tuple{Int,Int}, 
+	len::Int,
+)::Int
+	max_size = len - findmin(tl_corner)[1]
+	squares = 0
+
+	for size in 1:max_size
+		for rotation in 0:(size - 1)
+			if tl_corner[2] - rotation < 0 || tl_corner[1] + rotation > len
+				continue
+			end
+			
+			tr_corner = (tl_corner[1] + rotation, tl_corner[2] + size - rotation)
+			if !(tr_corner in trees)
+				continue
+			end
+			
+			br_corner = (tr_corner[1] + size - rotation, tr_corner[2] - rotation)
+			if !(br_corner in trees)
+				continue
+			end
+			
+			bl_corner = (br_corner[1] - rotation, br_corner[2] - size + rotation)
+			if !(bl_corner in trees)
+				continue
+			end
+			
+			squares += 1
+		end
+	end
+	return squares
+end
+
+# ╔═╡ 2c7c9214-a35a-4582-877e-01fc17d81ef9
+begin
+	len = length(forest)
+	trees = Set{Tuple{Int, Int}}()
+	squares = 0
+	for (row_index, row) in enumerate(forest)
+		for (column_index, ch) in enumerate(row)
+			if ch == '#'
+				push!(trees, (row_index, column_index))
+			end
+		end
+	end
+
+	for tl_corner in trees
+		squares += detect_squares(trees, tl_corner, len)
+	end
+	println(squares)
+end
+
+# ╔═╡ 00000000-0000-0000-0000-000000000001
+PLUTO_PROJECT_TOML_CONTENTS = """
+[deps]
+"""
+
+# ╔═╡ 00000000-0000-0000-0000-000000000002
+PLUTO_MANIFEST_TOML_CONTENTS = """
+# This file is machine-generated - editing it directly is not advised
+
+julia_version = "1.12.6"
+manifest_format = "2.0"
+project_hash = "71853c6197a6a7f222db0f1978c7cb232b87c5ee"
+
+[deps]
+"""
+
+# ╔═╡ Cell order:
+# ╠═98d3447d-e5c7-4ec5-983e-6fed8e34af7f
+# ╠═379cdb27-7006-4ace-891a-002819b2ed93
+# ╠═9a87db92-00f7-4c91-bb0b-82e3dc9eba72
+# ╠═8f327029-649a-4f86-a558-3fe03c1b5f2b
+# ╠═2c7c9214-a35a-4582-877e-01fc17d81ef9
+# ╟─00000000-0000-0000-0000-000000000001
+# ╟─00000000-0000-0000-0000-000000000002

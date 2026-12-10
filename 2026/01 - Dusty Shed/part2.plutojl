@@ -1,0 +1,54 @@
+### A Pluto.jl notebook ###
+# v1.0.3
+
+using Markdown
+using InteractiveUtils
+
+# ╔═╡ 8a919826-5081-46f0-8c66-5a82c4350fa0
+ids = Dict{Int, Int}()
+
+# ╔═╡ 8fb5f663-2d03-458e-854d-e5cfcc908ab5
+open("input.txt") do io
+	while true
+		rawline = readline(io)
+		if (rawline == "")
+			break
+		end
+		parsedline = parse(Int, rawline)
+		ids[parsedline] = get(ids, parsedline, 0) + 1
+	end
+end
+
+# ╔═╡ de5d05e3-b85d-4c87-b086-63ab2fdd9bc2
+begin
+	minids = Vector{Int}(undef, 3)
+	for i in 1:3
+		currentmin = findmin(ids)
+		minids[i] = currentmin[2]
+		delete!(ids, currentmin[2])
+	end
+	reduce(*, minids)
+end
+
+# ╔═╡ 00000000-0000-0000-0000-000000000001
+PLUTO_PROJECT_TOML_CONTENTS = """
+[deps]
+"""
+
+# ╔═╡ 00000000-0000-0000-0000-000000000002
+PLUTO_MANIFEST_TOML_CONTENTS = """
+# This file is machine-generated - editing it directly is not advised
+
+julia_version = "1.12.6"
+manifest_format = "2.0"
+project_hash = "71853c6197a6a7f222db0f1978c7cb232b87c5ee"
+
+[deps]
+"""
+
+# ╔═╡ Cell order:
+# ╠═8a919826-5081-46f0-8c66-5a82c4350fa0
+# ╠═8fb5f663-2d03-458e-854d-e5cfcc908ab5
+# ╠═de5d05e3-b85d-4c87-b086-63ab2fdd9bc2
+# ╟─00000000-0000-0000-0000-000000000001
+# ╟─00000000-0000-0000-0000-000000000002

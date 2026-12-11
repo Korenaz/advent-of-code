@@ -1,0 +1,122 @@
+### A Pluto.jl notebook ###
+# v1.0.3
+
+using Markdown
+using InteractiveUtils
+
+# ╔═╡ be8de08e-f4f5-11f1-a634-9fd990a3b877
+buttons = map(string, split(strip(read("input.txt", String)), " "))
+
+# ╔═╡ 7d458d2e-e0bb-4c76-be9e-c5a52c3848ec
+const PLUS_REGEX = r"^\[(\d)\]$"
+
+# ╔═╡ 2117fa09-7f86-490a-b186-dbeae580ee93
+const MULTIPLY_REGEX = r"^\[\*(\d)\]$"
+
+# ╔═╡ 7433c1d5-5177-4f85-9f13-be8777b6f3a3
+const DIVIDE_REGEX = r"^\[/(\d)\]$"
+
+# ╔═╡ 7707b5c6-e115-4ff5-b385-728aab5c32bc
+const REPLACE_REGEX = r"^\[(\d)->(\d)\]$"
+
+# ╔═╡ 6fe67ce7-e837-4fbc-b6cd-c880057ca992
+const OCTAL_REGEX = r"^\[oct\]$"
+
+# ╔═╡ ca2764a9-91a9-4f27-bd0a-5437f12dc95f
+const BACKSPACE_REGEX = r"^\[bksp\]$"
+
+# ╔═╡ f4078360-3e15-4c1f-bf07-213bc2b79c53
+plus_button(match::RegexMatch, input::Int) = 
+	input * 10 + parse(Int, match[1])
+
+# ╔═╡ b8f15114-11c9-43e2-8f25-976cb96bf388
+multiply_button(match::RegexMatch, input::Int) =
+	input * parse(Int, match[1])
+
+# ╔═╡ c3b30c4c-aa8d-47ab-a780-ca4351a4106a
+divide_button(match::RegexMatch, input::Int) =
+	trunc(Int, input / parse(Int, match[1]))
+
+# ╔═╡ 1ad5f0b8-f3a6-4dd4-bf89-16557ba62490
+replace_button(match::RegexMatch, input::Int) = 
+	parse(Int, replace(string(input), match[1] => match[2]))
+
+# ╔═╡ b2bb2658-963f-45c8-8c84-2d917e444ad1
+function octal_button(match::RegexMatch, input::Int)::Int
+	octal = digits(input, base=8)
+	sum(octal[k]*10^(k-1) for k in 1:length(octal))
+end
+
+# ╔═╡ e09bb6a9-48c2-47bd-9e87-40e1d9430f45
+backspace_button(match::RegexMatch, input::Int) = 
+	trunc(Int, trunc(input, digits=-1) / 10)
+
+# ╔═╡ 9f86dfba-bd3a-43a7-9840-3cd6d0aefdbb
+const BUTTON_DICT = Dict{Regex, Function}(
+	PLUS_REGEX => plus_button,
+	MULTIPLY_REGEX => multiply_button,
+	DIVIDE_REGEX => divide_button,
+	REPLACE_REGEX => replace_button,
+	OCTAL_REGEX => octal_button,
+	BACKSPACE_REGEX => backspace_button,
+)
+
+# ╔═╡ abd7579e-7ff1-4c46-b61a-6e06da83d9e0
+function press_button(input::Int, btn::String)::Int
+	for entry in BUTTON_DICT
+		entry_match = match(entry.first, btn)
+		if entry_match !== nothing
+			return entry.second(entry_match, input)
+		end
+	end
+	throw("failed to match $btn")
+end
+
+# ╔═╡ 21dcf867-0a93-4255-8885-f03d76830bc4
+function sequence_result(buttons::Tuple)::Int
+	value = 0
+	for btn in buttons
+		value = press_button(value, btn)
+	end
+	return value
+end
+
+# ╔═╡ 8b9656e1-8096-4169-9a7c-60eecb4d75e3
+sum(Set(map(sequence_result, Iterators.product(buttons, buttons, buttons))))
+
+# ╔═╡ 00000000-0000-0000-0000-000000000001
+PLUTO_PROJECT_TOML_CONTENTS = """
+[deps]
+"""
+
+# ╔═╡ 00000000-0000-0000-0000-000000000002
+PLUTO_MANIFEST_TOML_CONTENTS = """
+# This file is machine-generated - editing it directly is not advised
+
+julia_version = "1.12.6"
+manifest_format = "2.0"
+project_hash = "71853c6197a6a7f222db0f1978c7cb232b87c5ee"
+
+[deps]
+"""
+
+# ╔═╡ Cell order:
+# ╠═be8de08e-f4f5-11f1-a634-9fd990a3b877
+# ╠═7d458d2e-e0bb-4c76-be9e-c5a52c3848ec
+# ╠═2117fa09-7f86-490a-b186-dbeae580ee93
+# ╠═7433c1d5-5177-4f85-9f13-be8777b6f3a3
+# ╠═7707b5c6-e115-4ff5-b385-728aab5c32bc
+# ╠═6fe67ce7-e837-4fbc-b6cd-c880057ca992
+# ╠═ca2764a9-91a9-4f27-bd0a-5437f12dc95f
+# ╠═f4078360-3e15-4c1f-bf07-213bc2b79c53
+# ╠═b8f15114-11c9-43e2-8f25-976cb96bf388
+# ╠═c3b30c4c-aa8d-47ab-a780-ca4351a4106a
+# ╠═1ad5f0b8-f3a6-4dd4-bf89-16557ba62490
+# ╠═b2bb2658-963f-45c8-8c84-2d917e444ad1
+# ╠═e09bb6a9-48c2-47bd-9e87-40e1d9430f45
+# ╠═9f86dfba-bd3a-43a7-9840-3cd6d0aefdbb
+# ╠═abd7579e-7ff1-4c46-b61a-6e06da83d9e0
+# ╠═21dcf867-0a93-4255-8885-f03d76830bc4
+# ╠═8b9656e1-8096-4169-9a7c-60eecb4d75e3
+# ╟─00000000-0000-0000-0000-000000000001
+# ╟─00000000-0000-0000-0000-000000000002

@@ -1,0 +1,73 @@
+### A Pluto.jl notebook ###
+# v1.0.3
+
+using Markdown
+using InteractiveUtils
+
+# ╔═╡ a24851e0-f4e6-11f1-ad80-2f04f30bb590
+barcodes = map(string, split(strip(read("input.txt", String)), "\n"))
+
+# ╔═╡ 8bde6129-0c54-4c69-aa44-7c6305eb5699
+function replace_wildcards(instructions::String, barcode::String)::String
+	indices = findall('?', instructions)
+	replaced = instructions
+
+
+	for idx in indices
+		for ch in string(barcode, barcode)[idx:length(instructions):end]
+			if ch != '?'
+				replaced = string(replaced[begin:idx-1], ch, replaced[idx+1:end])
+				break
+			end
+		end
+	end
+	return replaced
+end
+
+# ╔═╡ 926dbd45-a13f-41c9-8644-4eba6c75d51b
+function instruction_equals(barcode_section::SubString, instructions::String)::Bool
+	all(
+		(collect(barcode_section) .== '?') .|| 
+			(collect(barcode_section) .== collect(instructions))
+	)
+end
+
+# ╔═╡ 057a0615-9609-49c6-9da4-20283750c331
+function test(instructions::String, barcode::String)::Bool
+	remainder = rem(length(barcode), length(instructions))
+	final_barcode_length = length(barcode) + length(instructions) - remainder
+	padded_barcode = rpad(barcode, final_barcode_length, '?')
+	
+	return all(
+		map(barcode_section -> instruction_equals(barcode_section, instructions),
+		Iterators.partition(padded_barcode, length(instructions))
+	   )
+	)
+end
+
+# ╔═╡ 85175c8e-ba4a-47a7-8ea4-ad456a9b233b
+function count_instructions(barcode::String)::Int
+	for idx in 1:length(barcode)
+		instructions = replace_wildcards(barcode[begin:idx], barcode)
+		if test(instructions, barcode)
+			return length(instructions)
+		end
+	end
+	
+	throw("oops")
+end
+
+# ╔═╡ ba4b23fb-afab-4d0f-b596-0d5228ce2960
+sum(map(count_instructions, barcodes))
+
+# ╔═╡ be7b8116-8340-405e-9414-369cae68b5ae
+count_instructions(join(barcodes))
+
+# ╔═╡ Cell order:
+# ╠═a24851e0-f4e6-11f1-ad80-2f04f30bb590
+# ╠═8bde6129-0c54-4c69-aa44-7c6305eb5699
+# ╠═926dbd45-a13f-41c9-8644-4eba6c75d51b
+# ╠═057a0615-9609-49c6-9da4-20283750c331
+# ╠═85175c8e-ba4a-47a7-8ea4-ad456a9b233b
+# ╠═ba4b23fb-afab-4d0f-b596-0d5228ce2960
+# ╠═be7b8116-8340-405e-9414-369cae68b5ae
